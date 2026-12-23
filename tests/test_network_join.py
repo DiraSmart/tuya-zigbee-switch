@@ -179,10 +179,8 @@ def test_announces_after_join() -> None:
         device.wait_for_announce()
 
 
-@pytest.mark.parametrize(
-    "uptime_ms,resets", [(0, True), (100_000, True), (130_000, False)]
-)
-def test_touch_hold_resets_only_after_power_up(uptime_ms: int, resets: bool) -> None:
+@pytest.mark.parametrize("uptime_ms", [0, 130_000])
+def test_touch_hold_resets_at_any_time(uptime_ms: int) -> None:
     with StubProc(device_config="A;B;SA0u;RB1;") as proc:
         device = Device(proc)
         device.step_time(uptime_ms)
@@ -191,8 +189,7 @@ def test_touch_hold_resets_only_after_power_up(uptime_ms: int, resets: bool) -> 
         for _ in range(7):
             device.step_time(1000)
 
-        joined = device.status()["joined"] == str(HAL_ZIGBEE_NETWORK_JOINED)
-        assert joined != resets
+        assert device.status()["joined"] != str(HAL_ZIGBEE_NETWORK_JOINED)
 
 
 def test_onboard_button_resets_at_any_time() -> None:

@@ -66,7 +66,6 @@ void app_init(void) {
     boot_ms       = hal_millis();
     boot_delay_ms = hal_random_u32() % BOOT_JITTER_MS;
     state_sync_delay_queued(boot_delay_ms);
-    hold_reset_window_open();
 }
 
 static bool boot_announce_sent = false;
@@ -105,7 +104,6 @@ void app_task() {
     // The Telink clock only stays correct if it is read at least once every
     // 268 s, even when nothing below needs it.
     hal_millis();
-    hold_reset_window_update();
 
 #ifdef END_DEVICE
     poll_control_cluster_update();
