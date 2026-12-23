@@ -89,6 +89,21 @@
  */
 #define TL_ZB_NEIGHBOR_TABLE_NUM  48
 #define TL_ZB_CHILD_TABLE_NUM     16
+
+/*
+ * Broadcasts this router can remember at the same time (SDK default: 12). While
+ * the table is full the stack drops new broadcasts, including the ones the
+ * coordinator uses to repair the routes towards it.
+ */
+#define NWK_BRC_TRANSTBL_NUM      24
+
+/*
+ * How long each broadcast is remembered, in ms. This is the value of the Zigbee
+ * specification (05-3474-23); the SDK uses 5000. If it is shorter than what the
+ * other routers use, a late copy is taken for a new broadcast and repeated.
+ * Applied at runtime in zigbee_network.c.
+ */
+#define NWK_SPEC_BROADCAST_DELIVERY_TIME_MS    9000
 #endif
 
 /*

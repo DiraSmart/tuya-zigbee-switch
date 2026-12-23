@@ -62,6 +62,15 @@ static bdb_appCb_t device_bdb_cb = {
     NULL,
 };
 
+// The SDK keeps this value in flash together with the network data, so changing
+// its compile-time default would not reach a device that is already installed. A
+// network reset loads the SDK default again, so it is also applied after joining.
+static void nwk_broadcast_params_apply(void) {
+#if ZB_ROUTER_ROLE
+    g_zbNIB.nwkBroadcastDeliveryTime = NWK_SPEC_BROADCAST_DELIVERY_TIME_MS;
+#endif
+}
+
 static void notify_about_network_status_change() {
     if (network_status_change_callback != NULL) {
         network_status_change_callback(hal_zigbee_get_network_status());
@@ -95,6 +104,7 @@ void bdb_commissioning_callback(u8 status, void *arg) {
     printf("BDB commissioning callback, status: %d\r\n", status);
     switch (status) {
     case BDB_COMMISSION_STA_SUCCESS:
+        nwk_broadcast_params_apply();
         ota_queryStart(OTA_QUERY_INTERVAL);
 #ifdef ZB_ED_ROLE
         // Need set poll rate manually,
@@ -244,4 +254,5 @@ void telink_zigbee_hal_bdb_init(af_simple_descriptor_t *endpoint_descriptor) {
     // TODO: Support from restore from deep sleep here
     bdb_init(endpoint_descriptor, &bdb_commission_setting, &device_bdb_cb, 1);
     nwk_frame_counter_apply_floor();
+    nwk_broadcast_params_apply();
 }
