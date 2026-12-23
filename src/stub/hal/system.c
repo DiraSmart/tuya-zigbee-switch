@@ -22,7 +22,10 @@ void hal_factory_reset(void) {
     hal_zigbee_leave_network();
 }
 
-// Deterministic, so that tests can rely on exact timings.
+// Deterministic, so that tests can rely on exact timings. A test that needs
+// another value sets it in the environment.
 uint32_t hal_random_u32(void) {
-    return 0;
+    const char *value = getenv("STUB_RANDOM");
+
+    return value != NULL ? (uint32_t)strtoul(value, NULL, 10) : 0;
 }

@@ -88,6 +88,14 @@ void on_reset_clicked(void *_) {
     hal_factory_reset();
 }
 
+void on_touch_held_reset(void *_) {
+    if (!hold_reset_window_is_open()) {
+        printf("Hold reset ignored: only allowed after power-up\r\n");
+        return;
+    }
+    hal_factory_reset();
+}
+
 void on_multi_press_reset(void *_, uint8_t press_count) {
     if (g_multi_press_reset_count != 0 &&
         press_count >= g_multi_press_reset_count) {
@@ -201,11 +209,11 @@ void parse_config() {
 
             buttons[buttons_cnt].pin = pin;
             buttons[buttons_cnt].long_press_duration_ms      = 2000; // 2s = long-press event
-            buttons[buttons_cnt].very_long_press_duration_ms = 6000; // 6s hold = factory reset
+            buttons[buttons_cnt].very_long_press_duration_ms = 6000; // 6s hold = factory reset (only after power-up)
             buttons[buttons_cnt].multi_press_duration_ms = 800;
             buttons[buttons_cnt].debounce_delay_ms       = debounce_ms;
             buttons[buttons_cnt].on_multi_press          = on_multi_press_reset;
-            buttons[buttons_cnt].on_very_long_press      = on_reset_clicked;
+            buttons[buttons_cnt].on_very_long_press      = on_touch_held_reset;
 
             if (entry[3] == 'd')
                 buttons[buttons_cnt].pressed_when_high = 1;

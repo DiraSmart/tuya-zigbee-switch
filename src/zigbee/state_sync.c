@@ -101,6 +101,17 @@ void state_sync_track_endpoint(uint8_t endpoint) {
     tracked_count++;
 }
 
+void state_sync_delay_queued(uint32_t delay_ms) {
+    uint32_t next_ms = hal_millis() + delay_ms;
+
+    for (uint8_t ep = 1; ep < STATE_SYNC_MAX_ENDPOINTS; ep++) {
+        if (entries[ep].tracked) {
+            entries[ep].next_send_ms = next_ms;
+            next_ms += STAGGER_MS;
+        }
+    }
+}
+
 void state_sync_relay_changed(uint8_t endpoint) {
     if (!endpoint_valid(endpoint) || !entries[endpoint].tracked) {
         return;

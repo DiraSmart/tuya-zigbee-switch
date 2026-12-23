@@ -177,3 +177,63 @@ def test_announces_after_join() -> None:
         device.set_network(HAL_ZIGBEE_NETWORK_JOINED)
 
         device.wait_for_announce()
+
+
+@pytest.mark.parametrize(
+    "uptime_ms,resets", [(0, True), (100_000, True), (130_000, False)]
+)
+def test_touch_hold_resets_only_after_power_up(uptime_ms: int, resets: bool) -> None:
+    with StubProc(device_config="A;B;SA0u;RB1;") as proc:
+        device = Device(proc)
+        device.step_time(uptime_ms)
+
+        device.press_button("A0")
+        for _ in range(7):
+            device.step_time(1000)
+
+        joined = device.status()["joined"] == str(HAL_ZIGBEE_NETWORK_JOINED)
+        assert joined != resets
+
+
+def test_onboard_button_resets_at_any_time() -> None:
+    with StubProc(device_config="A;B;BA0u;") as proc:
+        device = Device(proc)
+        device.step_time(130_000)
+
+        device.press_button("A0")
+        device.step_time(3000)
+
+        assert device.status()["joined"] != str(HAL_ZIGBEE_NETWORK_JOINED)
+
+
+def _count(device: Device, kind: str) -> int:
+    device.status()
+    return sum(e.kind == kind for e in device._events)
+
+
+def test_boot_announce_waits_random_delay(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("STUB_RANDOM", "20000")
+    with StubProc(device_config="A;B;SA0u;RB1;") as proc:
+        device = Device(proc)
+
+        device.step_time(19_000)
+        assert _count(device, "zdo_announce") == 0
+        assert _count(device, "zcl_report_confirmed") == 0
+
+        device.step_time(2_000)
+        device.wait_for_announce()
+        assert _count(device, "zcl_report_confirmed") == 1
+
+
+def test_relay_change_during_boot_delay_is_reported_right_away(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("STUB_RANDOM", "20000")
+    with StubProc(device_config="A;B;SA0u;RB1;") as proc:
+        device = Device(proc)
+        device.step_time(1_000)
+        assert _count(device, "zcl_report_confirmed") == 0
+
+        device.zcl_relay_on(2)
+        device.step_time(100)
+        assert _count(device, "zcl_report_confirmed") == 1

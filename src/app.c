@@ -46,6 +46,13 @@ void process_device_type_change() {
     }
 }
 
+// After a power cut all the devices of the house boot at once. Each one waits a
+// random time before announcing itself (a broadcast every router repeats) and
+// reporting its relays, or they would saturate the mesh together.
+#define BOOT_JITTER_MS    30000u
+static uint32_t boot_ms       = 0;
+static uint32_t boot_delay_ms = 0;
+
 void app_init(void) {
     handle_version_changes();
     state_sync_init(); // before parse_config: it registers the relay endpoints
@@ -55,6 +62,11 @@ void app_init(void) {
     init_global_attr_write_callback();
 
     process_device_type_change();
+
+    boot_ms       = hal_millis();
+    boot_delay_ms = hal_random_u32() % BOOT_JITTER_MS;
+    state_sync_delay_queued(boot_delay_ms);
+    hold_reset_window_open();
 }
 
 static bool boot_announce_sent = false;
@@ -93,6 +105,7 @@ void app_task() {
     // The Telink clock only stays correct if it is read at least once every
     // 268 s, even when nothing below needs it.
     hal_millis();
+    hold_reset_window_update();
 
 #ifdef END_DEVICE
     poll_control_cluster_update();
@@ -112,6 +125,7 @@ void app_task() {
         hal_zigbee_start_network_steering();
     }
     if (!boot_announce_sent &&
+        (uint32_t)(hal_millis() - boot_ms) >= boot_delay_ms &&
         hal_zigbee_get_network_status() == HAL_ZIGBEE_NETWORK_JOINED) {
         hal_zigbee_send_announce();
         report_all_relay_states(); // re-sync z2m/HA after boot / power restore

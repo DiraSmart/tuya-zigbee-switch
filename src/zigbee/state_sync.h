@@ -22,6 +22,10 @@ void state_sync_init(void);
 /** Start watching a relay endpoint (called while endpoints are being built). */
 void state_sync_track_endpoint(uint8_t endpoint);
 
+// Hold back the reports queued so far (the ones from boot) by delay_ms. A relay
+// that changes afterwards is still reported right away.
+void state_sync_delay_queued(uint32_t delay_ms);
+
 /** Queue a confirmed state report for one relay endpoint (state changed). */
 void state_sync_relay_changed(uint8_t endpoint);
 
