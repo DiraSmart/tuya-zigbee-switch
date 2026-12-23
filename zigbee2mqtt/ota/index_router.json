@@ -1,12 +1,12 @@
 [
   {
-    "fileName": "tlc_switch-1.1.2-83a38b87.zigbee",
-    "fileVersion": 285356172,
-    "fileSize": 184882,
-    "url": "https://github.com/DiraSmart/tuya-zigbee-switch/raw/401c11d4f75908c41c2eae2470b44552f4f1d145/bin/router/DIRASMART_TS0001/tlc_switch-1.1.2-83a38b87.zigbee",
+    "fileName": "tlc_switch-1.1.2-630f719d.zigbee",
+    "fileVersion": 285356175,
+    "fileSize": 184930,
+    "url": "https://github.com/DiraSmart/tuya-zigbee-switch/raw/refs/heads/dirasmart-devices/bin/router/DIRASMART_TS0001/tlc_switch-1.1.2-630f719d.zigbee",
     "imageType": 47105,
     "manufacturerCode": 4417,
-    "sha512": "ff7be8e5a1d3eff3acd4be74df8e9d6bbab1570770e8140bb7d6120a24b18d8071a24f6effb6f6ce92890a5173a611ba6818138d7b9ecb9b7a39cd8ed169825f",
+    "sha512": "56c6bfe96a6f2ef4dba01bc82863ddcaafb93e548902b353793f44dda8ceec7c23718bcea8d736c3d2e51e7d670ef84548158b5443db669f03390a63b0663133",
     "otaHeaderString": "Telink OTA Image\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "manufacturerName": [
       "_TZ3000_xbmnjoaf",
@@ -14,13 +14,13 @@
     ]
   },
   {
-    "fileName": "tlc_switch-1.1.2-83a38b87-from_tuya.zigbee",
+    "fileName": "tlc_switch-1.1.2-630f719d-from_tuya.zigbee",
     "fileVersion": 4294967295,
-    "fileSize": 184882,
-    "url": "https://github.com/DiraSmart/tuya-zigbee-switch/raw/401c11d4f75908c41c2eae2470b44552f4f1d145/bin/router/DIRASMART_TS0001/tlc_switch-1.1.2-83a38b87-from_tuya.zigbee",
+    "fileSize": 184930,
+    "url": "https://github.com/DiraSmart/tuya-zigbee-switch/raw/refs/heads/dirasmart-devices/bin/router/DIRASMART_TS0001/tlc_switch-1.1.2-630f719d-from_tuya.zigbee",
     "imageType": 54179,
     "manufacturerCode": 4417,
-    "sha512": "9f1c8a788186a70cd81e5a2a36de7ba8b70da26c785159f0234d31675ce863016d6b0ddbba10737dbae0f5172272ce80a49ae3a0b187732a932f22bf02e15453",
+    "sha512": "792e03a39e7bdfdd0c3ea3564cfa3e280d25acd559309e4d81aff14c908c700caab62a0e4d267df42eb018743ac12fe840730629eb397bc2c3d8b96050ec4dc6",
     "otaHeaderString": "Telink OTA Image\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "manufacturerName": [
       "_TZ3000_xbmnjoaf",
@@ -28,13 +28,13 @@
     ]
   },
   {
-    "fileName": "tlc_switch-1.1.2-83a38b87.zigbee",
-    "fileVersion": 285356172,
-    "fileSize": 184898,
-    "url": "https://github.com/DiraSmart/tuya-zigbee-switch/raw/401c11d4f75908c41c2eae2470b44552f4f1d145/bin/router/DIRASMART_TS0002/tlc_switch-1.1.2-83a38b87.zigbee",
+    "fileName": "tlc_switch-1.1.2-630f719d.zigbee",
+    "fileVersion": 285356175,
+    "fileSize": 184946,
+    "url": "https://github.com/DiraSmart/tuya-zigbee-switch/raw/refs/heads/dirasmart-devices/bin/router/DIRASMART_TS0002/tlc_switch-1.1.2-630f719d.zigbee",
     "imageType": 47106,
     "manufacturerCode": 4417,
-    "sha512": "374174a5b1ac507430e53db20da17b9b112e1b631c603811810274a06f7234f87f1eafb57979a0cb61e2f5e40b241acdd9b2bdddf4adc32919f8c0ff9486b961",
+    "sha512": "9254081aab56393e37a3ee4d797a6f6a41999441cff2fe54fe043494b88c1b8c7b8707dcbb7edf724c161ce42ee0c4326ea03ff37f610a16d8786529fcce759c",
     "otaHeaderString": "Telink OTA Image\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "manufacturerName": [
       "_TZ3000_bpig9yci",
@@ -42,13 +42,13 @@
     ]
   },
   {
-    "fileName": "tlc_switch-1.1.2-83a38b87-from_tuya.zigbee",
+    "fileName": "tlc_switch-1.1.2-630f719d-from_tuya.zigbee",
     "fileVersion": 4294967295,
-    "fileSize": 184898,
-    "url": "https://github.com/DiraSmart/tuya-zigbee-switch/raw/401c11d4f75908c41c2eae2470b44552f4f1d145/bin/router/DIRASMART_TS0002/tlc_switch-1.1.2-83a38b87-from_tuya.zigbee",
+    "fileSize": 184946,
+    "url": "https://github.com/DiraSmart/tuya-zigbee-switch/raw/refs/heads/dirasmart-devices/bin/router/DIRASMART_TS0002/tlc_switch-1.1.2-630f719d-from_tuya.zigbee",
     "imageType": 54179,
     "manufacturerCode": 4417,
-    "sha512": "2161426708d2bc1e8fa760398a74a62f1c515b65385f62b86783e160a5e845f6c998c9abb75620866902fad70c821bf25e0ebfe5478ae806989ac1bd7924634c",
+    "sha512": "d27c05fb018edbc03efcec16fa3327bdf05bd1426c9dd0c08288eab2d99899e7d8b5e5b9fe36b9922699c9a532de9f9a61c2aa67562b945a18a3de105a9ee808",
     "otaHeaderString": "Telink OTA Image\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "manufacturerName": [
       "_TZ3000_bpig9yci",
@@ -56,13 +56,13 @@
     ]
   },
   {
-    "fileName": "tlc_switch-1.1.2-83a38b87.zigbee",
-    "fileVersion": 285356172,
-    "fileSize": 184914,
-    "url": "https://github.com/DiraSmart/tuya-zigbee-switch/raw/401c11d4f75908c41c2eae2470b44552f4f1d145/bin/router/DIRASMART_TS0003/tlc_switch-1.1.2-83a38b87.zigbee",
+    "fileName": "tlc_switch-1.1.2-630f719d.zigbee",
+    "fileVersion": 285356175,
+    "fileSize": 184962,
+    "url": "https://github.com/DiraSmart/tuya-zigbee-switch/raw/refs/heads/dirasmart-devices/bin/router/DIRASMART_TS0003/tlc_switch-1.1.2-630f719d.zigbee",
     "imageType": 47107,
     "manufacturerCode": 4417,
-    "sha512": "e45915664e453f5e30c2ea5cc44aa5c1e72a16960ffdb59e5f08c5c502f413879f3ae525a18186cd90109934d63b7389595af94ec9b005b0a8915190ce9b561b",
+    "sha512": "065a79d017a2165b1891d166ac41cba3638ba1dc6611ccf09eec328fef8f481a54c016c646cb2fcbf228f35e5388b42e8a03c59095828fb239848bba14ec3fe8",
     "otaHeaderString": "Telink OTA Image\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "manufacturerName": [
       "_TZ3000_iw4qodb8",
@@ -70,13 +70,13 @@
     ]
   },
   {
-    "fileName": "tlc_switch-1.1.2-83a38b87-from_tuya.zigbee",
+    "fileName": "tlc_switch-1.1.2-630f719d-from_tuya.zigbee",
     "fileVersion": 4294967295,
-    "fileSize": 184914,
-    "url": "https://github.com/DiraSmart/tuya-zigbee-switch/raw/401c11d4f75908c41c2eae2470b44552f4f1d145/bin/router/DIRASMART_TS0003/tlc_switch-1.1.2-83a38b87-from_tuya.zigbee",
+    "fileSize": 184962,
+    "url": "https://github.com/DiraSmart/tuya-zigbee-switch/raw/refs/heads/dirasmart-devices/bin/router/DIRASMART_TS0003/tlc_switch-1.1.2-630f719d-from_tuya.zigbee",
     "imageType": 54179,
     "manufacturerCode": 4417,
-    "sha512": "6324e9a408739e72758a23eda959c622e67b983f7b14baa8d3266bc9085987a4f1d03d5111741a130541dad1ee182c0a62efc8a91afb61d311279ab511d5abdc",
+    "sha512": "a4e083aaa297f441d4bd94fa9be87143cb7fd4044fde0f92d1e361171fea16542e732609e5fe5c1d742566019f25a34f2260e358c4b204a3886c16bc55b9a4cc",
     "otaHeaderString": "Telink OTA Image\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "manufacturerName": [
       "_TZ3000_iw4qodb8",
