@@ -69,15 +69,31 @@ static bool boot_announce_sent = false;
 // layer a chance to repair a broken route on no-ACK.
 //
 // Note: this does NOT force a rejoin. A full disconnect (NOT_JOINED) is already
-// recovered by start_network_steering below, and the Telink SDK rejoins on a
-// detected parent loss. The "joined but silently isolated" case is handled by
+// recovered by the stack, which rejoins with backoff on a detected parent loss. The "joined but silently isolated" case is handled by
 // state_sync, which rejoins only after acknowledged reports keep failing --
 // evidence-driven, unlike a blind periodic rejoin on a deployed fleet.
+//
+// The interval gets a random extra each time: after a power cut every device of
+// the house boots at once, and the announce is a broadcast, so without it they
+// would all flood the mesh together every half hour.
 #define LINK_REFRESH_INTERVAL_MS (30u * 60u * 1000u) // 30 min
-static uint32_t last_link_refresh_ms = 0;
+#define LINK_REFRESH_JITTER_MS   (10u * 60u * 1000u) // plus 0-10 min
+static uint32_t last_link_refresh_ms     = 0;
+static uint32_t link_refresh_interval_ms = LINK_REFRESH_INTERVAL_MS;
+
+static void link_refresh_restart(void) {
+    last_link_refresh_ms     = hal_millis();
+    link_refresh_interval_ms = LINK_REFRESH_INTERVAL_MS +
+                               hal_random_u32() % LINK_REFRESH_JITTER_MS;
+}
+
 #endif
 
 void app_task() {
+    // The Telink clock only stays correct if it is read at least once every
+    // 268 s, even when nothing below needs it.
+    hal_millis();
+
 #ifdef END_DEVICE
     poll_control_cluster_update();
 #endif
@@ -88,7 +104,11 @@ void app_task() {
 
     // TODO: add jitter to avoid all devices trying to join at once
     if (hal_zigbee_get_network_status() != HAL_ZIGBEE_NETWORK_JOINED &&
-        hal_zigbee_get_network_status() != HAL_ZIGBEE_NETWORK_JOINING) {
+        hal_zigbee_get_network_status() != HAL_ZIGBEE_NETWORK_JOINING &&
+        !hal_zigbee_has_network_data()) {
+        // Only for a device that belongs to no network. One that lost its
+        // network rejoins it by itself (the stack retries with backoff), and
+        // steering on it would only broadcast "permit join" to the whole mesh.
         hal_zigbee_start_network_steering();
     }
     if (!boot_announce_sent &&
@@ -98,7 +118,7 @@ void app_task() {
         sync_group_apply();        // apply configured 3-way group membership/bindings
         boot_announce_sent = true;
 #ifndef END_DEVICE
-        last_link_refresh_ms = hal_millis();
+        link_refresh_restart();
 #endif
     }
 
@@ -107,10 +127,10 @@ void app_task() {
     if (boot_announce_sent &&
         hal_zigbee_get_network_status() == HAL_ZIGBEE_NETWORK_JOINED &&
         (uint32_t)(hal_millis() - last_link_refresh_ms) >=
-            LINK_REFRESH_INTERVAL_MS) {
+            link_refresh_interval_ms) {
         hal_zigbee_send_announce();
         report_all_relay_states();
-        last_link_refresh_ms = hal_millis();
+        link_refresh_restart();
     }
 #endif
 }

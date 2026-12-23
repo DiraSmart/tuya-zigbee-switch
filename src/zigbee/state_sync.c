@@ -2,6 +2,7 @@
 #include "consts.h"
 #include "relay_cluster.h"
 #include "hal/printf_selector.h"
+#include "hal/system.h"
 #include "hal/timer.h"
 #include "hal/zigbee.h"
 #include <stdbool.h>
@@ -20,7 +21,16 @@ static const uint32_t retry_backoff_ms[] = {3000, 8000, 20000, 45000};
 
 // Every relay re-reports its state at least this often, even when nothing
 // changed, so Home Assistant converges on the real state after any hiccup.
-#define HEARTBEAT_MS             60000
+// This is only the safety net: a real change is always reported right away. With
+// 60 three-gang devices a shorter period would load the mesh for no benefit.
+#define HEARTBEAT_MS             (5u * 60u * 1000u)
+
+// How soon to start over after a report exhausted its retries.
+#define RETRY_CYCLE_MS           60000u
+
+// Up to this much is randomly taken off the two periods above, so the devices of
+// a house (which all boot together after a power cut) drift apart.
+#define PERIOD_JITTER_PERCENT    20
 
 // Relays of the same device do not all report on the same tick.
 #define STAGGER_MS               2500
@@ -122,7 +132,9 @@ void state_sync_report_all(void) {
 static void escalate(void) {
     uint32_t now = hal_millis();
 
-    consecutive_failures++;
+    if (consecutive_failures < UINT8_MAX) {
+        consecutive_failures++;
+    }
     printf("State report unacknowledged (%d cycles)\r\n", consecutive_failures);
 
     if (consecutive_failures >= ANNOUNCE_AFTER_FAILURES) {
@@ -144,6 +156,11 @@ static void escalate(void) {
     }
 }
 
+static uint32_t with_jitter(uint32_t period_ms) {
+    return period_ms -
+           hal_random_u32() % (period_ms / 100 * PERIOD_JITTER_PERCENT);
+}
+
 static void finish_cycle(uint8_t endpoint, bool success) {
     sync_entry_t *entry = &entries[endpoint];
 
@@ -152,7 +169,7 @@ static void finish_cycle(uint8_t endpoint, bool success) {
     if (success) {
         entry->pending      = false;
         entry->attempts     = 0;
-        entry->next_send_ms = hal_millis() + HEARTBEAT_MS;
+        entry->next_send_ms = hal_millis() + with_jitter(HEARTBEAT_MS);
         consecutive_failures = 0;
         return;
     }
@@ -167,11 +184,16 @@ static void finish_cycle(uint8_t endpoint, bool success) {
         return;
     }
 
-    // Out of retries for now. Keep the report pending so the next heartbeat
-    // tries again: the state must eventually reach Home Assistant.
-    entry->attempts     = 0;
-    entry->next_send_ms = hal_millis() + HEARTBEAT_MS;
+    // Out of retries for now. Keep the report pending so it is tried again: the
+    // state must eventually reach Home Assistant. Insist quickly at first, then
+    // slow down: if the coordinator itself is off, every device in the house is
+    // doing this at once.
     escalate();
+    entry->attempts     = 0;
+    entry->next_send_ms = hal_millis() +
+                          with_jitter(consecutive_failures <= REJOIN_AFTER_FAILURES
+                                          ? RETRY_CYCLE_MS
+                                          : HEARTBEAT_MS);
 }
 
 void state_sync_task(void) {

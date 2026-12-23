@@ -274,6 +274,10 @@ void sl_zigbee_af_stack_status_cb(sl_status_t status) {
     notify_network_status_change();
 }
 
+bool hal_zigbee_has_network_data(void) {
+    return sl_zigbee_af_network_state() != SL_ZIGBEE_NO_NETWORK;
+}
+
 void hal_zigbee_leave_network() {
     sl_zigbee_leave_network(SL_ZIGBEE_LEAVE_NWK_WITH_NO_OPTION);
 }

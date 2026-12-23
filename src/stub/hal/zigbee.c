@@ -29,6 +29,8 @@ static hal_zigbee_endpoint *endpoints             = NULL;
 static uint8_t endpoints_count                    = 0;
 static hal_zigbee_network_status_t network_status =
     HAL_ZIGBEE_NETWORK_NOT_JOINED;
+// Credentials of a network are stored, even if not connected to it right now.
+static bool network_data = false;
 static hal_attribute_change_callback_t attr_change_callback  = NULL;
 static hal_zcl_activity_callback_t     zcl_activity_callback = NULL;
 static uint32_t poll_rate_ms = 0;
@@ -133,6 +135,10 @@ void hal_register_on_network_status_change_callback(
     network_status_change_callback = callback;
 }
 
+bool hal_zigbee_has_network_data(void) {
+    return network_data;
+}
+
 void hal_zigbee_leave_network(void) {
     if (network_status == HAL_ZIGBEE_NETWORK_NOT_JOINED) {
         io_log("ZIGBEE", "Cannot leave network - not joined");
@@ -140,6 +146,7 @@ void hal_zigbee_leave_network(void) {
     }
     io_evt("zcl_leave_network");
     io_log("ZIGBEE", "Leaving network");
+    network_data   = false;
     network_status = HAL_ZIGBEE_NETWORK_NOT_JOINED;
     if (network_status_change_callback != NULL) {
         network_status_change_callback(hal_zigbee_get_network_status());
@@ -286,10 +293,20 @@ hal_zigbee_status_t hal_zigbee_send_announce(void) {
 
 void stub_zigbee_set_network_status(hal_zigbee_network_status_t status) {
     network_status = status;
+    if (status == HAL_ZIGBEE_NETWORK_JOINED) {
+        network_data = true;
+    } else if (status == HAL_ZIGBEE_NETWORK_NOT_JOINED) {
+        network_data = false;
+    }
     io_log("ZIGBEE", "Network status set to %d", network_status);
     if (network_status_change_callback != NULL) {
         network_status_change_callback(hal_zigbee_get_network_status());
     }
+}
+
+void stub_zigbee_lose_network(void) {
+    stub_zigbee_set_network_status(HAL_ZIGBEE_NETWORK_NOT_JOINED);
+    network_data = true;
 }
 
 void stub_zigbee_add_binding(uint16_t short_addr, uint8_t endpoint,

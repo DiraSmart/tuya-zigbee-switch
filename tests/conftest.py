@@ -299,6 +299,10 @@ class Device:
         res = self.p.exec(f"net {network_state}")
         assert res.ok
 
+    def lose_network(self) -> None:
+        res = self.p.exec("net_lost")
+        assert res.ok
+
     def clear_events(self) -> None:
         self._events.clear()
 

@@ -75,7 +75,20 @@
         127                           /* Route record table size (coordinator) */
 #endif
 #define TL_ZB_NWK_ADDR_MAP_NUM    128 /* Network address mapping table size */
-#define ROUTING_TABLE_NUM         48  /* Routing table size */
+#define ROUTING_TABLE_NUM         64  /* Routing table size */
+
+/*
+ * Neighbours this router can keep track of (SDK default: 26). In a house with
+ * 50-60 routers more than 26 can be in range, and a neighbour that does not fit
+ * cannot be used as a next hop.
+ * 48 is the most that fits: the stack builds the link status list in a single
+ * buffer (3 bytes per neighbour, 144 usable bytes in the 152-byte group).
+ * It also needs the larger buffer pool set in ev_buffer_config.h.
+ * The SDK only applies its child table default when the neighbour table size is
+ * not set, so both have to be defined.
+ */
+#define TL_ZB_NEIGHBOR_TABLE_NUM  48
+#define TL_ZB_CHILD_TABLE_NUM     16
 #endif
 
 /*

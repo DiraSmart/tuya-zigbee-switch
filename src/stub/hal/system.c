@@ -21,3 +21,8 @@ void hal_factory_reset(void) {
 
     hal_zigbee_leave_network();
 }
+
+// Deterministic, so that tests can rely on exact timings.
+uint32_t hal_random_u32(void) {
+    return 0;
+}

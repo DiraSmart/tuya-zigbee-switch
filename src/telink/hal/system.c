@@ -14,3 +14,7 @@ void hal_system_reset(void) {
 void hal_factory_reset(void) {
     zb_factoryReset();
 }
+
+uint32_t hal_random_u32(void) {
+    return drv_u32Rand();
+}

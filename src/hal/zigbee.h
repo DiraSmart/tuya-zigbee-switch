@@ -104,6 +104,12 @@ typedef void (*hal_network_status_change_callback_t)(
 void hal_register_on_network_status_change_callback(
     hal_network_status_change_callback_t callback);
 
+/**
+ * Whether the device holds the credentials of a network, even if it is not
+ * connected to it right now.
+ */
+bool hal_zigbee_has_network_data(void);
+
 /** Leave current Zigbee network */
 void hal_zigbee_leave_network(void);
 

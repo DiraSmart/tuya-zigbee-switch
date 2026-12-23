@@ -117,6 +117,15 @@ static int cmd_net(int argc, char **argv) {
     return 0;
 }
 
+// Connection lost, but the credentials of the network are still stored.
+static int cmd_net_lost(int argc, char **argv) {
+    (void)argc;
+    (void)argv;
+    stub_zigbee_lose_network();
+    io_res_ok("net_lost");
+    return 0;
+}
+
 static int cmd_pin(int argc, char **argv) {
     if (argc != 3) {
         fprintf(stderr, "Usage: p <pin> <0|1>\n");
@@ -384,6 +393,7 @@ static const SimpleReplCommand kCmds[] = {
     { "s",                   cmd_status              },
     { "status",              cmd_status              },
     { "net",                 cmd_net                 },
+    { "net_lost",            cmd_net_lost            },
     { "set_pin",             cmd_pin                 },
     { "read_pin",            cmd_read_pin            },
     { "zcl_read",            cmd_zcl_read            },

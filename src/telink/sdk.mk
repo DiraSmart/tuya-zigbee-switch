@@ -163,6 +163,7 @@ sdk-clean:
 
 # Special compiler flags for specific SDK files
 $(BUILD_DIR)/sdk/proj/drivers/drv_nv.o: GCC_FLAGS += -Dnv_resetToFactoryNew=nv_resetToFactoryNew__sdk
+$(BUILD_DIR)/sdk/proj/os/ev_buffer.o: GCC_FLAGS += -include configs/ev_buffer_config.h
 
 $(SDK_OBJS): GCC_FLAGS += -fpack-struct
 

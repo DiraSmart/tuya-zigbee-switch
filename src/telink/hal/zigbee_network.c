@@ -157,6 +157,12 @@ void hal_register_on_network_status_change_callback(
     notify_about_network_status_change();
 }
 
+bool hal_zigbee_has_network_data(void) {
+    // The stack resets itself to factory new when it leaves a network without
+    // rejoining.
+    return !zb_isDeviceFactoryNew();
+}
+
 void hal_zigbee_leave_network(void) {
     nlme_leave_req_t leaveReq;
 
@@ -203,6 +209,30 @@ uint32_t hal_zigbee_get_poll_rate_ms(void) {
 
 // Internal interface functions
 
+// A device updated from the stock Tuya firmware starts its outgoing NWK frame
+// counter again from zero, but the routers around it still remember the much
+// higher counter the stock firmware had reached. NWK security is checked hop by
+// hop, so a router running stock firmware drops those frames as replays instead
+// of forwarding them (romasku/tuya-zigbee-switch#255, based on upstream PR #557).
+// Start far above anything a stock firmware can have reached. This happens once
+// per device: the counter lives in flash and only grows from then on.
+//
+// Must run after bdb_init(): that is where the SDK loads the counter from flash
+// (ss_zdoInit), overwriting whatever was in RAM.
+#define NWK_FRAME_COUNTER_FLOOR    0x10000000u
+
+static void nwk_frame_counter_apply_floor(void) {
+    if (ss_ib.outgoingFrameCounter >= NWK_FRAME_COUNTER_FLOOR) {
+        return;
+    }
+    // When loading, the SDK compares the last two saved values and discards the
+    // last one if it jumped by more than 1024. Saving two consecutive values
+    // makes the raised counter survive the next boot.
+    nv_nwkFrameCountSaveToFlash(NWK_FRAME_COUNTER_FLOOR);
+    nv_nwkFrameCountSaveToFlash(NWK_FRAME_COUNTER_FLOOR + 1);
+    ss_ib.outgoingFrameCounter = NWK_FRAME_COUNTER_FLOOR + 1;
+}
+
 void telink_zigbee_hal_network_init(void) {
     zb_init();
     zb_zdoCbRegister(&zdo_callbacks);
@@ -213,4 +243,5 @@ void telink_zigbee_hal_bdb_init(af_simple_descriptor_t *endpoint_descriptor) {
     // BDB init
     // TODO: Support from restore from deep sleep here
     bdb_init(endpoint_descriptor, &bdb_commission_setting, &device_bdb_cb, 1);
+    nwk_frame_counter_apply_floor();
 }

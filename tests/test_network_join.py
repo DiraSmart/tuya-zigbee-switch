@@ -64,6 +64,18 @@ def test_auto_joining_after_kicked() -> None:
         assert data["joined"] == str(HAL_ZIGBEE_NETWORK_JOINING)
 
 
+def test_no_steering_after_losing_network_it_belongs_to() -> None:
+    with StubProc(device_config="A;B;LB0;") as proc:
+        device = Device(proc)
+
+        device.lose_network()
+        device.step_time(1000)
+
+        # The stack rejoins by itself; steering would only open the network.
+        data = device.status()
+        assert data["joined"] == str(HAL_ZIGBEE_NETWORK_NOT_JOINED)
+
+
 def test_led_blinks_after_kicked() -> None:
     with StubProc(device_config="A;B;LB0;") as proc:
         device = Device(proc)
